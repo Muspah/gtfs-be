@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Realtime SIRI-data voor heel België via ZeroMQ.">
+    <title>Realtime – GTFS.be</title>
+    <link rel="stylesheet" href="custom.css">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <style>
+        h2.s { margin: 2.5rem 0 .75rem; font-size: 1.3rem }
+        main a { color: var(--b) }
+        code { font-size: .9em }
+        pre { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; overflow-x: auto; font-size: .85rem; line-height: 1.45 }
+        .note { border-left: 3px solid var(--b); padding: 4px 16px; color: var(--muted) }
+        details summary { cursor: pointer; color: var(--muted) }
+    </style>
+</head>
+<body>
+<main style="padding-top:8vh">
+    <h1><a href="/" style="color:inherit;text-decoration:none">GTFS<span>.be</span></a> realtime</h1>
+    <p class="lead">Live SIRI-berichten voor heel België. Open data, vrij te gebruiken.</p>
+
+    <h2 class="s">SIRI via ZeroMQ</h2>
+    <p>SIRI is beschikbaar als gzip-gecomprimeerde XML op ZeroMQ XSUB <code>tcp://sub.gtfs.be:9200</code>. Envelopes beginnen met <code>/SIRI</code>.</p>
+    <p class="note">Gebruik één ZeroMQ-verbinding per afnemer. Intern doorsturen? Gebruik <a href="https://github.com/StichtingOpenGeo/universal">Universal</a>.</p>
+
+    <h2 class="s">Voorbeeld: verbinden met ZeroMQ (Python 3)</h2>
+    <pre><code id="zmq-example">Laden van GitHub…</code></pre>
+    <p><a href="https://github.com/Muspah/netex-belgium#example-connecting-to-zeromq-python-3">Bron op GitHub &rarr;</a></p>
+
+    <h2 class="s">Voorbeeld: SIRI serveren aan OpenTripPlanner</h2>
+    <p><a href="https://github.com/Muspah/netex-belgium/blob/master/scripts/siri-server.py"><code>scripts/siri-server.py</code></a> luistert op de ZeroMQ-feed, houdt de laatste stand per rit/melding bij en serveert die over HTTP:</p>
+    <pre><code>pip install pyzmq
+python3 siri-server.py 8080   # GET /siri/et en /siri/sx</code></pre>
+    <details><summary>Broncode bekijken</summary><pre><code id="siri-server">Laden van GitHub…</code></pre></details>
+    <p>OTP <code>router-config.json</code> (OTP 2.6+):</p>
+    <pre><code>"updaters": [
+  { "type": "siri-et-lite", "feedId": "GTFSBE", "url": "http://localhost:8080/siri/et", "frequency": "30s" },
+  { "type": "siri-sx-lite", "feedId": "GTFSBE", "url": "http://localhost:8080/siri/sx", "frequency": "1m" }
+]</code></pre>
+
+    <h2 class="s">GTFS-Realtime</h2>
+    <p>Voor wie al met GTFS-Realtime werkt: trip updates, voertuigposities en meldingen voor heel België staan op <a href="https://data.gtfs.be/rt">data.gtfs.be/rt</a>. Bouw je iets nieuws, kies dan liever SIRI: dat bevat veel meer informatie.</p>
+
+    <h2 class="s">Serviceniveau</h2>
+    <p>Alle diensten worden best-effort aangeboden.</p>
+    <script>
+    // Scripts are loaded from GitHub so this page never drifts from the repo.
+    const RAW = 'https://raw.githubusercontent.com/Muspah/netex-belgium/master/';
+    const load = async (id, path, pick = s => s) => {
+        const el = document.getElementById(id);
+        try { el.textContent = pick(await (await fetch(RAW + path)).text()); }
+        catch (e) { el.textContent = 'Kon niet laden – bekijk de bron op GitHub.'; }
+    };
+    load('zmq-example', 'README.md', s => s.match(/```python\n([\s\S]*?)```/)[1]);
+    load('siri-server', 'scripts/siri-server.py');
+    </script>
+</main>
+<footer><a href="/">&larr; gtfs.be</a><br>
+    <a href="/realtime.html" hreflang="nl">NL</a> &middot; <a href="/realtime_fr.html" hreflang="fr">FR</a> &middot;
+    <a href="/realtime_de.html" hreflang="de">DE</a> &middot; <a href="/realtime_en.html" hreflang="en">EN</a>
+    <br>info [at] gtfs.be</footer>
+</body>
+</html>

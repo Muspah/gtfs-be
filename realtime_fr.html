@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Données SIRI en temps réel pour toute la Belgique via ZeroMQ.">
+    <title>Temps réel – GTFS.be</title>
+    <link rel="stylesheet" href="custom.css">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <style>
+        h2.s { margin: 2.5rem 0 .75rem; font-size: 1.3rem }
+        main a { color: var(--b) }
+        code { font-size: .9em }
+        pre { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; overflow-x: auto; font-size: .85rem; line-height: 1.45 }
+        .note { border-left: 3px solid var(--b); padding: 4px 16px; color: var(--muted) }
+        details summary { cursor: pointer; color: var(--muted) }
+    </style>
+</head>
+<body>
+<main style="padding-top:8vh">
+    <h1><a href="/index_fr.html" style="color:inherit;text-decoration:none">GTFS<span>.be</span></a> temps réel</h1>
+    <p class="lead">Messages SIRI en direct pour toute la Belgique. Données ouvertes, libres d&rsquo;utilisation.</p>
+
+    <h2 class="s">SIRI via ZeroMQ</h2>
+    <p>SIRI est disponible en XML compressé gzip sur ZeroMQ XSUB <code>tcp://sub.gtfs.be:9200</code>. Les enveloppes commencent par <code>/SIRI</code>.</p>
+    <p class="note">Utilisez une connexion ZeroMQ par consommateur. Pour retransmettre en interne, utilisez <a href="https://github.com/StichtingOpenGeo/universal">Universal</a>.</p>
+
+    <h2 class="s">Exemple : connexion à ZeroMQ (Python 3)</h2>
+    <pre><code id="zmq-example">Chargement depuis GitHub…</code></pre>
+    <p><a href="https://github.com/Muspah/netex-belgium#example-connecting-to-zeromq-python-3">Source sur GitHub &rarr;</a></p>
+
+    <h2 class="s">Exemple : servir SIRI à OpenTripPlanner</h2>
+    <p><a href="https://github.com/Muspah/netex-belgium/blob/master/scripts/siri-server.py"><code>scripts/siri-server.py</code></a> écoute le flux ZeroMQ, conserve le dernier état par trajet/perturbation et le sert en HTTP :</p>
+    <pre><code>pip install pyzmq
+python3 siri-server.py 8080   # GET /siri/et et /siri/sx</code></pre>
+    <details><summary>Voir le code source</summary><pre><code id="siri-server">Chargement depuis GitHub…</code></pre></details>
+    <p>OTP <code>router-config.json</code> (OTP 2.6+):</p>
+    <pre><code>"updaters": [
+  { "type": "siri-et-lite", "feedId": "GTFSBE", "url": "http://localhost:8080/siri/et", "frequency": "30s" },
+  { "type": "siri-sx-lite", "feedId": "GTFSBE", "url": "http://localhost:8080/siri/sx", "frequency": "1m" }
+]</code></pre>
+
+    <h2 class="s">GTFS-Realtime</h2>
+    <p>Pour ceux qui utilisent déjà GTFS-Realtime : trip updates, positions des véhicules et alertes pour toute la Belgique sont disponibles sur <a href="https://data.gtfs.be/rt">data.gtfs.be/rt</a>. Pour un nouveau projet, préférez SIRI, qui contient beaucoup plus d&rsquo;informations.</p>
+
+    <h2 class="s">Niveau de service</h2>
+    <p>Tous les services sont fournis au mieux (best-effort).</p>
+    <script>
+    // Scripts are loaded from GitHub so this page never drifts from the repo.
+    const RAW = 'https://raw.githubusercontent.com/Muspah/netex-belgium/master/';
+    const load = async (id, path, pick = s => s) => {
+        const el = document.getElementById(id);
+        try { el.textContent = pick(await (await fetch(RAW + path)).text()); }
+        catch (e) { el.textContent = 'Échec du chargement – consultez la source sur GitHub.'; }
+    };
+    load('zmq-example', 'README.md', s => s.match(/```python\n([\s\S]*?)```/)[1]);
+    load('siri-server', 'scripts/siri-server.py');
+    </script>
+</main>
+<footer><a href="/index_fr.html">&larr; gtfs.be</a><br>
+    <a href="/realtime.html" hreflang="nl">NL</a> &middot; <a href="/realtime_fr.html" hreflang="fr">FR</a> &middot;
+    <a href="/realtime_de.html" hreflang="de">DE</a> &middot; <a href="/realtime_en.html" hreflang="en">EN</a>
+    <br>info [at] gtfs.be</footer>
+</body>
+</html>
